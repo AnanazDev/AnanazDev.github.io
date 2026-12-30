@@ -256,7 +256,16 @@
       failed();
       setTimeout(() => load().catch(failed), 11000);
     });
-    link.addEventListener('click', () => ask('hit').catch(() => {}));
+    // count each browser once per file, so spam clicking does nothing
+    let counted = false;
+    try { counted = localStorage.getItem('counted:' + key) === '1'; } catch {}
+    link.addEventListener('click', () => {
+      if (counted) return;
+      counted = true;
+      ask('hit').then(() => {
+        try { localStorage.setItem('counted:' + key, '1'); } catch {}
+      }).catch(() => { counted = false; });
+    });
     const size = f.size < 1048576 ? Math.round(f.size / 1024) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB';
     link.append(name, el('span', size));
     return link;
