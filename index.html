@@ -3,15 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AnanazDev</title>
+  <title>AnanazDev Macros</title>
   <style>
-    body { background: #0d1117; color: #e6edf3; font-family: sans-serif; text-align: center; padding: 20vh 16px; }
-    a { color: #7ee787; }
+    body { background: #0d1117; color: #e6edf3; font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    h1 { text-align: center; }
+    a.file { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; margin: 10px 0; border: 1px solid #30363d; border-radius: 8px; color: #e6edf3; text-decoration: none; overflow-wrap: anywhere; }
+    a.file:hover { border-color: #7ee787; }
+    span { color: #7ee787; white-space: nowrap; }
   </style>
 </head>
 <body>
-  <h1>Hi, I'm AnanazDev 🍍</h1>
-  <p>WaWa</p>
-  <p><a href="https://github.com/AnanazDev">My GitHub</a></p>
+  <h1>🍍 AnanazDev Macros</h1>
+  <div id="list">Loading...</div>
+
+  <script>
+    const list = document.getElementById('list');
+
+    fetch('https://api.github.com/repos/AnanazDev/AnanazDev.github.io/contents/macros')
+      .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+      .then(files => {
+        list.textContent = '';
+        const macros = files.filter(f => f.type === 'file' && f.name !== 'readme.txt');
+        if (!macros.length) list.textContent = 'No macros yet.';
+        for (const f of macros) {
+          const link = document.createElement('a');
+          link.className = 'file';
+          link.href = 'macros/' + encodeURIComponent(f.name);
+          link.download = f.name;
+          const size = document.createElement('span');
+          size.textContent = (f.size / 1024).toFixed(1) + ' KB ⬇';
+          link.append(f.name, size);
+          list.append(link);
+        }
+      })
+      .catch(() => list.textContent = "Couldn't load the list. Try again later.");
+  </script>
 </body>
 </html>
