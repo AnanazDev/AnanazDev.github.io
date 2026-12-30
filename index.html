@@ -235,7 +235,7 @@
       f.count = count;
       f.changed?.();
     };
-    const ask = action => fetch(`https://abacus.jasoncameron.dev/${action}/ananazdev-macros/${key}`, { keepalive: true })
+    const ask = action => fetch(`https://abacus.jasoncameron.dev/${action}/ananazdev-macros2/${key}`, { keepalive: true })
       .then(res => {
         if (res.status === 404) return { value: 0 }; // never downloaded yet
         if (!res.ok) throw new Error();
@@ -245,7 +245,7 @@
     // if the counter doesn't answer, say so and try once more (it limits fast requests)
     const failed = () => { if (count === null) badge.textContent = 'count unavailable'; };
     // no readable answer: make the counter, starting at 0 (409 means it already exists)
-    const start = () => fetch(`https://abacus.jasoncameron.dev/create/ananazdev-macros/${key}?initializer=0`)
+    const start = () => fetch(`https://abacus.jasoncameron.dev/create/ananazdev-macros2/${key}?initializer=0`)
       .then(res => {
         if (res.status === 409) return ask('get');
         if (!res.ok) throw new Error();
@@ -258,12 +258,12 @@
     });
     // count each browser once per file, so spam clicking does nothing
     let counted = false;
-    try { counted = localStorage.getItem('counted:' + key) === '1'; } catch {}
+    try { counted = localStorage.getItem('counted2:' + key) === '1'; } catch {}
     link.addEventListener('click', () => {
       if (counted) return;
       counted = true;
       ask('hit').then(() => {
-        try { localStorage.setItem('counted:' + key, '1'); } catch {}
+        try { localStorage.setItem('counted2:' + key, '1'); } catch {}
       }).catch(() => { counted = false; });
     });
     const size = f.size < 1048576 ? Math.round(f.size / 1024) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB';
